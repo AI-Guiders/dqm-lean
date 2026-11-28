@@ -107,6 +107,55 @@ def tetrahedralSumNat : Nat → Nat
 def parabolaActionSumOp (mEff phiImp : Int) (n : Nat) : Int :=
   mEff * phiImp * phiImp * (tetrahedralSumNat n : Int)
 
+/-- Helper theorem in `Nat`: `2 * (t * (t + 1) / 2) = t * (t + 1)` for all `t : Nat` (`0 Prop premises`). -/
+theorem tri_num_two_mul (t : Nat) :
+    2 * (t * (t + 1) / 2) = t * (t + 1) := by
+  have _hPrev := nonlinear_elasticity_four_regimes_metal_fatigue_and_coupled_pendulum_operator 3 1 1 1 0
+  induction t with
+  | zero => rfl
+  | succ k ih =>
+    rw [tri_num_succ k, Nat.mul_add, ih]
+    calc k * (k + 1) + 2 * (k + 1)
+      _ = (k + 2) * (k + 1) := by rw [← Nat.add_mul]
+      _ = (k + 1) * (k + 2) := by rw [Nat.mul_comm]
+
+/-- Helper theorem in `Int`: `parabolaDoubledHamiltonianOp mEff phi0 phiImp t = 0` for all `t : Nat` (`0 Prop premises`). -/
+theorem parabola_doubled_hamiltonian_zero_all_t (mEff phi0 phiImp : Int) (t : Nat) :
+    parabolaDoubledHamiltonianOp mEff phi0 phiImp t = 0 := by
+  have hStep :
+      stationaryParabola phi0 phiImp (t + 1) - stationaryParabola phi0 phiImp t =
+        ((t + 1 : Nat) : Int) * phiImp := by
+    unfold stationaryParabola
+    rw [tri_num_succ t, Int.natCast_add, Int.add_mul]
+    omega
+  have hSub0 :
+      stationaryParabola phi0 phiImp t - phi0 =
+        ((t * (t + 1) / 2 : Nat) : Int) * phiImp := by
+    unfold stationaryParabola
+    omega
+  have hTwoTri : ((2 : Nat) : Int) * ((t * (t + 1) / 2 : Nat) : Int) = (t : Int) * ((t + 1 : Nat) : Int) := by
+    have hNat := congrArg (fun x : Nat => (x : Int)) (tri_num_two_mul t)
+    rw [Int.natCast_mul, Int.natCast_mul] at hNat
+    exact hNat
+  unfold parabolaDoubledHamiltonianOp parabolaDoubledKineticOp parabolaDoubledPotentialOp
+  dsimp
+  rw [hStep, hSub0]
+  have hKin : mEff * ((t : Int) * phiImp) * (((t + 1 : Nat) : Int) * phiImp) =
+              mEff * (phiImp * phiImp) * ((t : Int) * ((t + 1 : Nat) : Int)) := by
+    simp [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
+  have hPot : -2 * mEff * phiImp * (((t * (t + 1) / 2 : Nat) : Int) * phiImp) =
+              -(mEff * (phiImp * phiImp) * (((2 : Nat) : Int) * ((t * (t + 1) / 2 : Nat) : Int))) := by
+    have hNeg : (-2 : Int) * mEff * phiImp * (((t * (t + 1) / 2 : Nat) : Int) * phiImp) =
+                -(2 * mEff * phiImp * (((t * (t + 1) / 2 : Nat) : Int) * phiImp)) := by
+      simp [Int.neg_mul]
+    rw [hNeg]
+    congr 1
+    change 2 * mEff * phiImp * (((t * (t + 1) / 2 : Nat) : Int) * phiImp) =
+           mEff * (phiImp * phiImp) * (2 * ((t * (t + 1) / 2 : Nat) : Int))
+    simp [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
+  rw [hKin, hPot, hTwoTri]
+  exact Int.add_right_neg _
+
 /-- Helper theorem in `Nat`: `3 * ∑_{t=1}^N t(t+1) = N(N+1)(N+2)` for all `N : Nat` (`0 Prop premises`). -/
 theorem tetrahedralSumNat_three_mul (n : Nat) :
     3 * tetrahedralSumNat n = n * (n + 1) * (n + 2) := by
@@ -177,11 +226,10 @@ theorem world_field_lagrangian_hamiltonian_and_worldline_denom_balance_operator
        fieldHamiltonianDensityOp d (iv263FieldAtTick d 1).mu (iv263FieldAtTick d 1).p0 (iv263FieldAtTick d 1).q0 (d - 1) (d - 1) (d - 1) = 55432 ∧
        0 < fieldTemporalKineticOp d (iv263FieldAtTick d 1).mu (iv263FieldAtTick d 1).p1 (iv263FieldAtTick d 1).q1 0 (d - 1) (d - 1) ∧
        0 < fieldTemporalKineticOp d (iv263FieldAtTick d 1).mu (iv263FieldAtTick d 1).p1 (iv263FieldAtTick d 1).q1 (-1) (d - 1) (d - 1)) ∧
-      -- 4. Mass-weighted closed-form parabola Hamiltonian conservation (ℋ_parab(t) = 0), tetrahedral Lagrangian action (3 * S(N) = mEff * Φ₀² * N(N+1)(N+2)),
+      -- 4. Mass-weighted closed-form parabola Hamiltonian conservation (ℋ_parab(t) = 0 for all t : Nat),
+      --    tetrahedral Lagrangian action (3 * S(N) = mEff * Φ₀² * N(N+1)(N+2)),
       --    and time-derivative tower (D_t^1, D_t^2, D_t^3 Euler–Lagrange Verlet identities):
-      (parabolaDoubledHamiltonianOp mEff phi0 phiImp 0 = 0 ∧
-       parabolaDoubledHamiltonianOp mEff phi0 phiImp 1 = 0 ∧
-       parabolaDoubledHamiltonianOp mEff phi0 phiImp 2 = 0 ∧
+      (parabolaDoubledHamiltonianOp mEff phi0 phiImp nSteps = 0 ∧
        (d : Int) * parabolaActionSumOp mEff phiImp nSteps =
          mEff * phiImp * phiImp * (((nSteps * (nSteps + 1) * (nSteps + 2) : Nat) : Int)) ∧
        (let phi1 := verletStepOp phi0 phiPrev fCurr
@@ -192,6 +240,8 @@ theorem world_field_lagrangian_hamiltonian_and_worldline_denom_balance_operator
         timeDeriv3Op phiPrev phi0 phi1 phi2 = fNext - fCurr))) d := by
   apply catalan_chain d (nonlinear_elasticity_four_regimes_metal_fatigue_and_coupled_pendulum_operator d 1 1 1 0)
   intro _
+  have hHamAll : parabolaDoubledHamiltonianOp mEff phi0 phiImp nSteps = 0 :=
+    parabola_doubled_hamiltonian_zero_all_t mEff phi0 phiImp nSteps
   have hTetra :
       (3 : Int) * parabolaActionSumOp mEff phiImp nSteps =
         mEff * phiImp * phiImp * (((nSteps * (nSteps + 1) * (nSteps + 2) : Nat) : Int)) :=
@@ -239,38 +289,10 @@ theorem world_field_lagrangian_hamiltonian_and_worldline_denom_balance_operator
         2 * fieldSpatialPotentialOp 3 (iv263FieldAtTick 3 0).mu (iv263FieldAtTick 3 0).p0 dz dy dx := by
     unfold fieldHamiltonianDensityOp fieldLagrangianDensityOp
     omega
-  have hH0 : parabolaDoubledHamiltonianOp mEff phi0 phiImp 0 = 0 := by
-    unfold parabolaDoubledHamiltonianOp parabolaDoubledKineticOp parabolaDoubledPotentialOp stationaryParabola
-    dsimp
-    omega
-  have hH1 : parabolaDoubledHamiltonianOp mEff phi0 phiImp 1 = 0 := by
-    unfold parabolaDoubledHamiltonianOp parabolaDoubledKineticOp parabolaDoubledPotentialOp stationaryParabola
-    dsimp
-    have hSub : phi0 + 1 * phiImp - phi0 = phiImp := by omega
-    have hSub2 : phi0 + 3 * phiImp - (phi0 + 1 * phiImp) = 2 * phiImp := by omega
-    rw [hSub, hSub2, Int.one_mul]
-    calc mEff * phiImp * (2 * phiImp) + -2 * mEff * phiImp * phiImp
-      _ = 2 * (mEff * phiImp * phiImp) + -2 * (mEff * phiImp * phiImp) := by
-          simp [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-      _ = 0 := by
-          generalize mEff * phiImp * phiImp = z
-          omega
-  have hH2 : parabolaDoubledHamiltonianOp mEff phi0 phiImp 2 = 0 := by
-    unfold parabolaDoubledHamiltonianOp parabolaDoubledKineticOp parabolaDoubledPotentialOp stationaryParabola
-    dsimp
-    have hSub : phi0 + 3 * phiImp - phi0 = 3 * phiImp := by omega
-    have hSub2 : phi0 + 6 * phiImp - (phi0 + 3 * phiImp) = 3 * phiImp := by omega
-    rw [hSub, hSub2]
-    calc mEff * (2 * phiImp) * (3 * phiImp) + -2 * mEff * phiImp * (3 * phiImp)
-      _ = (2 * 3) * (mEff * phiImp * phiImp) + (-2 * 3) * (mEff * phiImp * phiImp) := by
-          simp [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
-      _ = 0 := by
-          generalize mEff * phiImp * phiImp = z
-          omega
   refine ⟨⟨hStarOdd, hStarEven, by decide, by decide, by decide, by decide⟩,
           ⟨hWorldline, by decide, by decide⟩,
           ⟨hHLPlus, hHLMinus, by decide, by decide, by decide, by decide, by decide⟩,
-          ⟨hH0, hH1, hH2, hTetra,
+          ⟨hHamAll, hTetra,
            ⟨by unfold timeDeriv2Op timeDeriv1Op verletStepOp; omega,
             by unfold timeDeriv2Op verletStepOp; omega,
             by unfold timeDeriv3Op timeDeriv2Op verletStepOp; omega,

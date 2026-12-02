@@ -16,6 +16,8 @@ Formal verification in Lean 4 of:
   `Δ_t k_e = ±1` on a shared edge `e = f_+ ∩ f_-` (`Δ_t n_{f_+} + Δ_t n_{f_-} = 0`).
 -/
 
+set_option maxRecDepth 200000
+
 namespace MtCarrier
 
 /-- Shifted Euclidean quotient `k_xy(d) = ⌊(dφ + (Φ_Pauli(d) - 1)) / N_ring(d)⌋` parameterized by `d : Nat`. -/

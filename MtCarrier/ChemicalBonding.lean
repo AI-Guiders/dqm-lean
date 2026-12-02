@@ -3,6 +3,8 @@ import MtCarrier.CosmologyHalo
 set_option maxRecDepth 200000
 set_option maxHeartbeats 1000000
 
+set_option maxRecDepth 200000
+
 namespace MtCarrier
 
 /-!

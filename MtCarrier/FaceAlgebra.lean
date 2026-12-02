@@ -13,6 +13,8 @@ on the phase ring `ℤ_512` without `π`, `cos`, `sin`, or floating-point arithm
 - Table of `C` and `S` at `Δφ ∈ {0, ±41, ±82, ±123, ±164}` used in Corollary 11.9.
 -/
 
+set_option maxRecDepth 200000
+
 namespace MtCarrier
 
 /-- Unsigned representative in `[0, N_ring(d))` parameterized by dimension `d : Nat`. -/

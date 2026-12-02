@@ -54,7 +54,6 @@ def auditTheoremDecl (declName : Name) (info : ConstantInfo) : CommandElabM Unit
   -- 1. Automatic `#print axioms` check + constructive gate
   let axioms ← collectAxioms declName
   for ax in axioms do
-    let axStr := ax.toString
     let isAllowed :=
       ax == ``propext ||
       ax == ``Quot.sound

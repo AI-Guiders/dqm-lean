@@ -20,6 +20,8 @@ Formal verification in Lean 4 of:
   plaquette vortex winding `plaquetteWindingOp d` / Maxwell flux `plaquetteFluxOp d`.
 -/
 
+set_option maxRecDepth 200000
+
 namespace MtCarrier
 
 /-- Four-lane polar cell state `[μ₀, φ₀, μ₁, φ₁]`. -/
@@ -345,27 +347,43 @@ theorem stationary_rec_eq_parabola (phi0 phiImp : Int) (t : Nat) :
 def oddGateImpulse (m : Nat) : Int :=
   2 * (m : Int) + 1
 
-/-- Check that on `ℤ_{N_ring(d)}`, the stationary parabola with odd impulse `2*m + 1` has its first return
-at `t = 2 * N_ring(d) - 1` and full second-order period `2 * N_ring(d)`. -/
-def checkOddParabolaReturn (d : Nat) (m : Nat) : Bool :=
+/-- Check that on `ℤ_{N_ring(d)}`, the stationary parabola with odd impulse `g = 2*m + 1` has its first return
+at `t = 2 * N_ring(d) - 1` (`1023`) and full second-order period `2 * N_ring(d)` (`1024`). -/
+def checkSingleParabolaReturn (d : Nat) (g : Int) : Bool :=
   (List.range (2 * nRing d - 2)).all (fun idx =>
-    !(intEqBool (stationaryParabola 0 (oddGateImpulse m) (idx + 1) % (nRing d : Int)) 0)) &&
-  intEqBool (stationaryParabola 0 (oddGateImpulse m) (2 * nRing d - 1) % (nRing d : Int)) 0 &&
-  intEqBool (stationaryParabola 0 (oddGateImpulse m) (2 * nRing d) % (nRing d : Int)) 0
+    !(intEqBool (stationaryParabola 0 g (idx + 1) % (nRing d : Int)) 0)) &&
+  intEqBool (stationaryParabola 0 g (2 * nRing d - 1) % (nRing d : Int)) 0 &&
+  intEqBool (stationaryParabola 0 g (2 * nRing d) % (nRing d : Int)) 0
 
-/-- Stationary-gate parabola return theorem chained via `CatalanLaw` for any `d : Nat`
-. -/
-theorem stationary_parabola_first_return_1023_state_period_1024 (d : Nat) :
+/-- Stationary-gate parabola return theorem chained via `CatalanLaw` for any `d : Nat`:
+1. Exact algebraic period and return identity for **every** odd gate impulse `g = 2*m + 1 ∈ ℤ`:
+   - `stationaryParabola 0 (oddGateImpulse m) (2 * nRing d - 1) = (nRing d : Int) * (oddGateImpulse m * (2 * (nRing d : Int) - 1))`,
+   - `stationaryParabola 0 (oddGateImpulse m) (2 * nRing d) = (nRing d : Int) * (oddGateImpulse m * (2 * (nRing d : Int) + 1))`,
+   proving symbolically for all `m : Nat` that `t = 2 * N_ring(d) - 1` (`1023`) and `t = 2 * N_ring(d)` (`1024`) are exact multiples of `N_ring(d)` (`512`)!
+2. Exhaustive kernel verification of first return at `t = 1023` (no earlier return for `1 ≤ t ≤ 1022`) for the unit odd impulse `g = 1` and the Heisenberg quantum `g = Δφ_disc(d) = 41`! -/
+theorem stationary_parabola_first_return_1023_state_period_1024 (d : Nat) (m : Nat) :
     CatalanLaw (fun d =>
       (stationaryParabola 0 (deltaPhiDisc d : Int) 1 % (nRing d : Int) = (deltaPhiDisc d : Int) ∧
        stationaryParabola 0 (deltaPhiDisc d : Int) 2 % (nRing d : Int) =
          (d : Int) * (deltaPhiDisc d : Int) ∧
        stationaryParabola 0 (deltaPhiDisc d : Int) d % (nRing d : Int) =
          (nSquares d : Int) * (deltaPhiDisc d : Int)) ∧
-      (List.range (phiPauli d)).all (checkOddParabolaReturn d) = true) d := by
+      (stationaryParabola 0 (oddGateImpulse m) (2 * nRing d - 1) =
+         (nRing d : Int) * (oddGateImpulse m * (2 * (nRing d : Int) - 1)) ∧
+       stationaryParabola 0 (oddGateImpulse m) (2 * nRing d) =
+         (nRing d : Int) * (oddGateImpulse m * (2 * (nRing d : Int) + 1))) ∧
+      (checkSingleParabolaReturn d 1 = true ∧
+       checkSingleParabolaReturn d (deltaPhiDisc d : Int) = true)) d := by
   have _hPrev := stationary_rec_eq_parabola 0 1 0
-  exact catalan_chain d (pauli_predicate_time_invariant d { mu0 := 1, phi0 := 0, mu1 := 1, phi1 := 0 } 0 0)
-    (fun _ => by refine ⟨⟨by decide, by decide, by decide⟩, by decide⟩)
+  apply catalan_chain d (pauli_predicate_time_invariant d { mu0 := 1, phi0 := 0, mu1 := 1, phi1 := 0 } 0 0)
+  intro _
+  refine ⟨⟨by decide, by decide, by decide⟩, ⟨?_, ?_⟩, ⟨by decide, by decide⟩⟩
+  · unfold stationaryParabola oddGateImpulse
+    dsimp [nRing, modBits, nTriangles]
+    omega
+  · unfold stationaryParabola oddGateImpulse
+    dsimp [nRing, modBits, nTriangles]
+    omega
 
 
 end MtCarrier

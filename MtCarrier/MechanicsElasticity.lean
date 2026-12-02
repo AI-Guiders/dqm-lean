@@ -20,6 +20,8 @@ This module separates pure solid mechanics and nonlinear pendulum dynamics into 
    - Longitudinal suspension tension `T_long(φ) = g * C_d(φ)` and transverse restoring force `F_trans(φ) = g * S_d(φ)` satisfy exact `L¹` conservation `|T_long(φ)| + |F_trans(φ)| ≡ g * Q_□(d)` and constant difference Wronskian `W_d(φ) ≡ Q_□(d)` at all angles `φ ∈ ℤ_{512}` (including the `90°` horizontal turning point `φ = 128` and the `180°` inverted apex `φ = 256`), while suspension elongation obeys the four-regime elasticity law and large-angle periods integrate in closed integer form via the Lemniscate Jacobi triad (`lemniscate_jacobi_triad_and_parametric_elliptic_integrals`).
 -/
 
+set_option maxRecDepth 200000
+
 namespace MtCarrier
 
 /-- Restoring force of an elastic spring / bond at phase strain `dphi ∈ ℤ` with stiffness weight `k ≥ 1`:

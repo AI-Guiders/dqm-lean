@@ -189,7 +189,7 @@ theorem projC_even_projS_odd_all_512 (d : Nat) :
       (List.range (nRing d)).all (fun n =>
         intEqBool (projC d (((nRing d - n) % nRing d : Nat) : Int)) (projC d (n : Int)) &&
         intEqBool (projS d (((nRing d - n) % nRing d : Nat) : Int)) (-projS d (n : Int))) = true) d :=
-  catalan_chain d (gravitational_strain_tensor_lock_iff_d3 d).2 (fun _ => by native_decide)
+  catalan_chain d (gravitational_strain_tensor_lock_iff_d3 d).2 (fun _ => by decide)
 
 /-- Helper lemma: `wrap512 d (a % N_ring(d)) = wrap512 d a` chained via `CatalanLaw`. -/
 theorem wrap512_mod512 (d : Nat) (a : Int) :
@@ -223,7 +223,7 @@ theorem odd_holonomy_current_pairwise_conservation_all_512 (d : Nat) :
       (List.range (nRing d)).all (fun n =>
         intEqBool (projS d (n : Int) + projS d (((nRing d - n) % nRing d : Nat) : Int)) 0) = true) d := by
   have _hPrev := even_holonomy_bohm_deficit_eq_abs_connection d 1 1 0
-  exact catalan_chain d (projC_even_projS_odd_all_512 d) (fun _ => by native_decide)
+  exact catalan_chain d (projC_even_projS_odd_all_512 d) (fun _ => by decide)
 
 /-!
 ## 4. Clifford–Pauli Spinor Operators `(Σ₁, Σ₂, Σ₃, 𝒫_π)` on `PolarCell` Parameterized by `d : Nat`
@@ -309,7 +309,7 @@ theorem internal_phase_fibration_bijection_512 (d : Nat) :
         ((internalPhaseFibration d phi).1 < nPhi d) &&
         ((internalPhaseFibration d phi).2 < deltaPhiDisc d) &&
         (deltaPhiDisc d * (internalPhaseFibration d phi).1 + (internalPhaseFibration d phi).2 == phi)) = true) d :=
-  catalan_chain d (pauli_clifford_algebra_on_polar_cell d 1 0 1 0) (fun _ => by native_decide)
+  catalan_chain d (pauli_clifford_algebra_on_polar_cell d 1 0 1 0) (fun _ => by decide)
 
 /-- Quantum energy operator `n̂_E(d, Φ) = |Φ| / Δφ_disc(d)` parameterized by `d : Nat`. -/
 def energyQuantumOperator (d : Nat) (phiGate : Int) : Nat :=

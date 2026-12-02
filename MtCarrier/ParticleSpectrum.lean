@@ -260,7 +260,7 @@ theorem complete_quantization_of_phase_space_and_all_observables_operator
   apply catalan_chain d (energy_operator_spectrum_0_to_6_squares d mu sumMu zr zi)
   intro hE
   have hD := ((gravity_denominator_strictly_positive_floor_8192 3 mu zr).mp (by decide : CatalanLock 3)).2
-  refine ⟨by decide, by native_decide, by decide, ⟨hE.1, ?_⟩, by native_decide, by decide, ⟨hD, by decide⟩⟩
+  refine ⟨by decide, by decide, by decide, ⟨hE.1, ?_⟩, by decide, by decide, ⟨hD, by decide⟩⟩
   have h0 := hE.2
   dsimp [muVac, ivSeed, phiPauli, nRing, modBits, nTriangles]
   constructor

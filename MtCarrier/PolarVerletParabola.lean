@@ -365,7 +365,7 @@ theorem stationary_parabola_first_return_1023_state_period_1024 (d : Nat) :
       (List.range (phiPauli d)).all (checkOddParabolaReturn d) = true) d := by
   have _hPrev := stationary_rec_eq_parabola 0 1 0
   exact catalan_chain d (pauli_predicate_time_invariant d { mu0 := 1, phi0 := 0, mu1 := 1, phi1 := 0 } 0 0)
-    (fun _ => by refine ⟨⟨by decide, by decide, by decide⟩, by native_decide⟩)
+    (fun _ => by refine ⟨⟨by decide, by decide, by decide⟩, by decide⟩)
 
 
 end MtCarrier

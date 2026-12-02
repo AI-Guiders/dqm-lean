@@ -59,7 +59,7 @@ theorem quotient_remainder_three_regimes (d : Nat) :
     CatalanLaw (fun d =>
       (List.range (2 * nRing d - 1)).all (checkQuotientRemainderRegime d) = true) d := by
   have _hPrev := quotient_remainder_512_spec d 0
-  exact catalan_chain d (projC_even_projS_odd_interior d) (fun _ => by native_decide)
+  exact catalan_chain d (projC_even_projS_odd_interior d) (fun _ => by decide)
 
 /-- Plaquette circulation `(d₁u)_f = u_01 + u_12 + u_23 + u_30` around a 4-edge square loop. -/
 def plaquetteSum (u01 u12 u23 u30 : Int) : Int :=

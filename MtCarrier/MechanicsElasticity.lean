@@ -114,7 +114,7 @@ theorem nonlinear_elasticity_four_regimes_metal_fatigue_and_coupled_pendulum_ope
   have hC256 : projC 3 (phiPauli 3 : Int) = -(qSquare 3 : Int) := rfl
   have hS256 : projS 3 (phiPauli 3 : Int) = 0 := rfl
   have hEll := ((lemniscate_jacobi_triad_and_parametric_elliptic_integrals 3 0 0 1 1).mp (by decide : CatalanLock 3)).2.2.2.2.1
-  refine ⟨by native_decide, hFatigue0, ⟨by decide, by decide, by decide, by native_decide⟩,
+  refine ⟨by decide, hFatigue0, ⟨by decide, by decide, by decide, by decide⟩,
           ⟨by decide, by decide, by decide⟩,
           ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩,
           ⟨hL1Int,

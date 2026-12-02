@@ -388,7 +388,7 @@ theorem iv263_full_3d_lattice_t0_t1_t2_census (d : Nat) :
       (runFull3DCensusIV263 d).2.2.2.1 = 2 * nPhi d ∧
       (runFull3DCensusIV263 d).2.2.2.2.1 = 2 * nPhi d + nTriangles d ∧
       (runFull3DCensusIV263 d).2.2.2.2.2 = 0) d :=
-  catalan_chain d (iv263_central_k3_plaquette_birth_t0_t1_t2 d) (fun _ => by native_decide)
+  catalan_chain d (iv263_central_k3_plaquette_birth_t0_t1_t2 d) (fun _ => by decide)
 
 /-- Theorem 11.11 (`eq:t2-26-vortex-plaquettes`) chained via `CatalanLaw`
 :

@@ -97,7 +97,7 @@ theorem l1_face_identity_all_512 (d : Nat) :
     CatalanLaw (fun d =>
       (List.range (nRing d)).all (fun n =>
         (projC d (n : Int)).natAbs + (projS d (n : Int)).natAbs == qSquare d) = true) d :=
-  catalan_chain d (step0_face_projection_table d) (fun _ => by native_decide)
+  catalan_chain d (step0_face_projection_table d) (fun _ => by decide)
 
 /-- General algebraic proof of the `L¹` square-face identity `|C_d(a)| + |S_d(a)| = Q_□(d)`
 for every integer `a ∈ ℤ` chained via `CatalanLaw`. -/
@@ -121,7 +121,7 @@ theorem pythagorean_rotator_identity_all_512 (d : Nat) :
         intEqBool
           (pythPx d (n : Int) * pythPx d (n : Int) + pythPy d (n : Int) * pythPy d (n : Int))
           (pythPr d (n : Int) * pythPr d (n : Int))) = true) d :=
-  catalan_chain d (l1_face_identity_int d 0) (fun _ => by native_decide)
+  catalan_chain d (l1_face_identity_int d 0) (fun _ => by decide)
 
 /-- At the Heisenberg threshold `A = Δφ_disc(d)`, the integer Pythagorean legs are strictly positive
 and satisfy `P_{x,d}(Δφ_disc(d))^2 + P_{y,d}(Δφ_disc(d))^2 = P_{r,d}(Δφ_disc(d))^2`
@@ -147,6 +147,6 @@ theorem projC_even_projS_odd_interior (d : Nat) :
         intEqBool
           (projS d (-((n : Int) - ((phiPauli d : Int) - 1))))
           (-projS d ((n : Int) - ((phiPauli d : Int) - 1)))) = true) d :=
-  catalan_chain d (heisenberg_pythagorean_triple d) (fun _ => by native_decide)
+  catalan_chain d (heisenberg_pythagorean_triple d) (fun _ => by decide)
 
 end MtCarrier

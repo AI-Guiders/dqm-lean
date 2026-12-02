@@ -57,8 +57,7 @@ def auditTheoremDecl (declName : Name) (info : ConstantInfo) : CommandElabM Unit
     let axStr := ax.toString
     let isAllowed :=
       ax == ``propext ||
-      ax == ``Quot.sound ||
-      hasSubstr axStr "._native.native_decide."
+      ax == ``Quot.sound
     if !isAllowed then
       throwError "❌ [AXIOM GUARD] `{declName}` depends on forbidden axiom `{ax}`! (0 Classical.choice and 0 sorryAx required.)"
 

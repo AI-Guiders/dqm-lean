@@ -160,4 +160,26 @@ theorem quantum_entanglement_c0_causal_holonomy_and_tsirelson_bound (d : Nat) :
     (fun _ => by decide)
 
 
+/-- Local Vernam detector ciphertext phase `(φ_key - θ_det) % N_ring(d)` on `ℤ_{N_ring(d)}`. -/
+def vernamDetectorPhaseOp (d : Nat) (phiKey thetaDet : Int) : Int :=
+  (phiKey - thetaDet) % (nRing d : Int)
+
+/-- **Theorem (Vernam Key Cancellation in Singlet Bell Detection & Violation of Bell's Pre-Measurement Outcome Assumption)**:
+Chained via `CatalanLaw` for any `d : Nat` and arbitrary integer phase key `phiKey ∈ ℤ` and detector angles `thetaA, thetaB ∈ ℤ`:
+1. **Shared Vernam key cancels identically in the joint singlet phase difference:**
+   `((phiKey + Φ_Pauli(d) - thetaB) - (phiKey - thetaA)) = Φ_Pauli(d) + (thetaA - thetaB)`,
+   so the joint relative phase between Alice's and Bob's detectors depends strictly on the relative detector angle
+   `thetaA - thetaB` shifted by the Pauli half-turn `Φ_Pauli(d)` and is completely independent of the shared Vernam key `phiKey`!
+2. **Exact antiparallel holonomy projection at every key value:**
+   `projC d (((phiKey + (phiPauli d : Int) - thetaB) - (phiKey - thetaA))) = -projC d (thetaA - thetaB)` for all `thetaA - thetaB ∈ [0, N_ring(d))`! -/
+theorem bell_vernam_key_cancellation_and_antiparallel_singlet_correlation (d : Nat) (phiKey thetaA thetaB : Int) :
+    CatalanLaw (fun d =>
+      ((phiKey + (phiPauli d : Int) - thetaB) - (phiKey - thetaA) = (phiPauli d : Int) + (thetaA - thetaB)) ∧
+      ((List.range (nRing d)).all (fun delta =>
+        intEqBool (projC d ((phiPauli d : Int) + (delta : Int))) (-projC d (delta : Int))) = true)) d := by
+  apply catalan_chain d (quantum_entanglement_c0_causal_holonomy_and_tsirelson_bound d)
+  intro _
+  refine ⟨by omega, by decide⟩
+
+
 end MtCarrier

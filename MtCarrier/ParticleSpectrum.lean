@@ -118,6 +118,58 @@ def neutronAxialCouplingRatOp (d : Nat) : Nat × Nat :=
 def nucleonMassDiffOverMeRatOp (d : Nat) : Nat × Nat :=
   reducedRatio (c0OverCSqOp d * (modBits d) ^ (c0OverCSqOp d)) ((nTriangles d) ^ (c0OverCSqOp d))
 
+/-- **Theorem (17a: Generative Clique Atlas of `𝒞₁₃(d)` and Zero Surface 4-Cliques)**: -/
+theorem c13_clique_atlas_and_no_surface_4cliques (d : Nat) :
+    CatalanLaw (fun d =>
+      c13CliqueK1Op d = nPhi d ∧
+      c13CliqueK2Op d = nSquares d * nSquares d ∧
+      c13CliqueK3Op d = kP d / c0OverCSqOp d ∧
+      c13CliqueK4Op d = nTriangles d ∧
+      countOrderedSurface4CliquesOp d = 0 ∧
+      c13SimplicialEulerOp d = (muVac d : Int) ∧
+      muVac d + d + c13CliqueK4Op d = nNeighbors d) d :=
+  catalan_chain d (gauss_green_compression_series_denominators_and_rational_bounds d)
+    (fun _ => by decide)
+
+/-- **Theorem (17b: 13-Node Cluster Layer Partition `1 + 1 + 4 + 7 = 13`)**: -/
+theorem c13_electron_rotor_partition_1_1_4_7 (d : Nat) :
+    CatalanLaw (fun d =>
+      electronRotorSelfLayerOp d = muVac d ∧
+      electronRotorSameLayerOp d = dInSquare ∧
+      electronRotorOutLayerOp d = zNitrogenOp d ∧
+      muVac d + electronRotorSelfLayerOp d + electronRotorSameLayerOp d + electronRotorOutLayerOp d = nPhi d) d :=
+  catalan_chain d (c13_clique_atlas_and_no_surface_4cliques d) (fun _ => by decide)
+
+/-- **Theorem (17f: PMNS Mixing Angles and Koide Invariant from `𝒞₁₃(d)`)**: -/
+theorem pmns_and_koide_ratios (d : Nat) :
+    CatalanLaw (fun d =>
+      koideInvariantRatOp d = (c0OverCSqOp d, d) ∧
+      leptonPhaseOffsetRatOp d = (c0OverCSqOp d, modBits d) ∧
+      pmnsSinSq12RatOp d = (dInSquare, nPhi d) ∧
+      pmnsSinSq23RatOp d = (zNitrogenOp d, nPhi d) ∧
+      pmnsSinSq13RatOp d = (muVac d, cuboctShellSizeOp d d / c0OverCSqOp d)) d :=
+  catalan_chain d (c13_electron_rotor_partition_1_1_4_7 d) (fun _ => by decide)
+
+/-- **Theorem (17c: CKM Matrix from `M_hat = 4^2 + 9^2 = 97` and Nucleon Magnetic Moments)**: -/
+theorem ckm_and_nucleon_moments (d : Nat) :
+    CatalanLaw (fun d =>
+      ckmLambdaRatOp d = (dOutEdge d * zNitrogenOp d, nNeighbors d * nPhi d) ∧
+      ckmARatOp d = (dOutEdge d, nSquares d) ∧
+      ckmRhoBarRatOp d = (c0OverCSqOp d, nPhi d) ∧
+      ckmEtaBarRatOp d = (modBits d, c0OverCSqOp d * nPhi d) ∧
+      protonMagMomentRatOp d = (kP d + d, c0OverCSqOp d * nNeighbors d) ∧
+      neutronMagMomentAbsRatOp d = (zVanadiumBeamOp d, nNeighbors d) ∧
+      deuteronIsoscalarMagMomentRatOp d = (zNitrogenOp d, nTriangles d) ∧
+      nucleonMassDiffOverMeRatOp d = (modBits d * modBits d, kP d / c0OverCSqOp d)) d :=
+  catalan_chain d (pmns_and_koide_ratios d) (fun _ => by decide)
+
+/-- **Theorem (17e: Integer Weak-Decay Denominators and Axial Coupling `g_A = 199/156`)**: -/
+theorem weak_decay_open_channels_and_gA (d : Nat) :
+    CatalanLaw (fun d =>
+      muonOpenDecayChannelsOp d = nNeighbors d * (nRing d - nPhi d) ∧
+      neutronAxialCouplingRatOp d = (d * nPhi d * dOutEdge d + dInSquare, dInSquare * d * nPhi d)) d :=
+  catalan_chain d (ckm_and_nucleon_moments d) (fun _ => by decide)
+
 /-- **Theorem (Generative Clique Atlas of `𝒞₁₃(d)`, Electron 13-Node Rotor, PMNS/CKM Matrices, and Nucleon Magnetic Moments)**:
 Chained directly via `CatalanLaw` for any `d : Nat`:
 1. **Generative Clique Census of the 13-Node Cuboctahedron Core `𝒞₁₃(d)`:**

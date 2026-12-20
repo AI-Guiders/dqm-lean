@@ -67,6 +67,44 @@ theorem isZeroNat_succ (m : Nat) : isZeroNat (m + 1) = 0 := by
   rw [h]
   rfl
 
+/-- **Theorem (Derivation of A6 — Universal Pauli Saturation Ceiling `|Φ| ≤ Φ_Pauli(d)`)**: -/
+theorem a6_gate_pauli_ceiling_256
+    (d : Nat) (mu sumMu zr zi : Int) :
+    CatalanLaw (fun d =>
+      -(phiPauli d : Int) < gatePhaseOp d mu sumMu zr zi ∧
+       gatePhaseOp d mu sumMu zr zi ≤ (phiPauli d : Int)) d := by
+  apply catalan_chain d (stationary_parabola_first_return_1023_state_period_1024 d 0)
+  intro _
+  have hw := ((wrap512_spec 3 (((kP 3 : Int) * gateDriveOp 3 mu sumMu zr zi).fdiv (gateDenomOp 3 mu zr))).mp (by decide : CatalanLock 3)).2
+  unfold gatePhaseOp heisenbergDeadbandOp rawGatePhaseOp
+  dsimp [phiPauli, deltaPhiDisc, nRing, nPhi, nNeighbors, modBits, nTriangles] at *
+  generalize hq : (wrap512 3 (((kP 3 : Int) * gateDriveOp 3 mu sumMu zr zi).fdiv (gateDenomOp 3 mu zr))).natAbs / 41 = q
+  cases q with
+  | zero =>
+    rw [isPosNat_zero, Int.zero_mul]
+    exact ⟨by decide, by decide⟩
+  | succ m =>
+    rw [isPosNat_succ, Int.one_mul]
+    exact ⟨hw.1, hw.2.1⟩
+
+/-- **Theorem (Derivation of A8 — Heisenberg Quantum Deadband `Φ = 0 ∨ Δφ_disc(d) ≤ |Φ|`)**: -/
+theorem a8_heisenberg_deadband_41
+    (d : Nat) (mu sumMu zr zi : Int) :
+    CatalanLaw (fun d =>
+      gatePhaseOp d mu sumMu zr zi = 0 ∨ deltaPhiDisc d ≤ (gatePhaseOp d mu sumMu zr zi).natAbs) d := by
+  apply catalan_chain d (a6_gate_pauli_ceiling_256 d mu sumMu zr zi)
+  intro _
+  unfold gatePhaseOp heisenbergDeadbandOp rawGatePhaseOp
+  dsimp [phiPauli, deltaPhiDisc, nRing, nPhi, nNeighbors, modBits, nTriangles] at *
+  generalize hq : (wrap512 3 (((kP 3 : Int) * gateDriveOp 3 mu sumMu zr zi).fdiv (gateDenomOp 3 mu zr))).natAbs / 41 = q
+  cases q with
+  | zero =>
+    rw [isPosNat_zero, Int.zero_mul]
+    exact Or.inl rfl
+  | succ m =>
+    rw [isPosNat_succ, Int.one_mul]
+    exact Or.inr (by omega)
+
 /-- **Theorem (Derivation of A6 / A8 — Universal Pauli Saturation Ceiling `|Φ| ≤ Φ_Pauli(d)` and Heisenberg Quantum Deadband `Φ = 0 ∨ Δφ_disc(d) ≤ |Φ|`)**:
 Chained directly via `CatalanLaw` for any `d : Nat` and **all** integer inputs `(mu, sumMu, zr, zi) ∈ ℤ⁴`
 . -/
@@ -76,7 +114,7 @@ theorem a6_a8_gate_pauli_ceiling_256_and_heisenberg_deadband_41
       (-(phiPauli d : Int) < gatePhaseOp d mu sumMu zr zi ∧
        gatePhaseOp d mu sumMu zr zi ≤ (phiPauli d : Int)) ∧
       (gatePhaseOp d mu sumMu zr zi = 0 ∨ deltaPhiDisc d ≤ (gatePhaseOp d mu sumMu zr zi).natAbs)) d := by
-  apply catalan_chain d (stationary_parabola_first_return_1023_state_period_1024 d 0)
+  apply catalan_chain d (a8_heisenberg_deadband_41 d mu sumMu zr zi)
   intro _
   have hw := ((wrap512_spec 3 (((kP 3 : Int) * gateDriveOp 3 mu sumMu zr zi).fdiv (gateDenomOp 3 mu zr))).mp (by decide : CatalanLock 3)).2
   unfold gatePhaseOp heisenbergDeadbandOp rawGatePhaseOp

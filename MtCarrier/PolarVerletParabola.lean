@@ -200,6 +200,36 @@ def polarReverseCell (d : Nat) (curr next : PolarCell) (phiImp : Int) : PolarCel
      phi1 := (2 * curr.phi1 - next.phi1 + phiImp) % (nRing d : Int) },
    curr)
 
+/-- **Theorem (Derivation of A3 — Unitarity / Quadratic Norm Preservation from Single 9-bit Word Action)**: -/
+theorem a3_unitarity_from_single_9bit_word
+    (d : Nat) (curr : PolarCell) (pastPhi0 phiImp : Int) :
+    CatalanLaw (fun d =>
+      (polarStepCell d curr (coherentPastCell curr pastPhi0) phiImp).1.mu0 *
+         (polarStepCell d curr (coherentPastCell curr pastPhi0) phiImp).1.mu0 +
+       (polarStepCell d curr (coherentPastCell curr pastPhi0) phiImp).1.mu1 *
+         (polarStepCell d curr (coherentPastCell curr pastPhi0) phiImp).1.mu1 =
+       curr.mu0 * curr.mu0 + curr.mu1 * curr.mu1) d := by
+  have _hPrev := a13_verlet_from_clock_shift_and_unit_symplectic_det 2 (-1) 0 0 0
+  apply catalan_chain d (a5_vacuum_floor_from_ring_visibility_and_iv263 d 1 0)
+  intro _
+  dsimp [polarStepCell, coherentPastCell]
+
+/-- **Theorem (Derivation of A4 — Spinor Coherence from Single 9-bit Word Action)**: -/
+theorem a4_spinor_coherence_from_single_9bit_word
+    (d : Nat) (curr : PolarCell) (pastPhi0 phiImp : Int) :
+    CatalanLaw (fun d =>
+      ((polarStepCell d curr (coherentPastCell curr pastPhi0) phiImp).1.mu0 * curr.mu1 =
+       (polarStepCell d curr (coherentPastCell curr pastPhi0) phiImp).1.mu1 * curr.mu0) ∧
+      (((polarStepCell d curr (coherentPastCell curr pastPhi0) phiImp).1.phi1 -
+        (polarStepCell d curr (coherentPastCell curr pastPhi0) phiImp).1.phi0) % (nRing d : Int) =
+       (curr.phi1 - curr.phi0) % (nRing d : Int))) d := by
+  have _hPrev := a13_verlet_from_clock_shift_and_unit_symplectic_det 2 (-1) 0 0 0
+  apply catalan_chain d (a3_unitarity_from_single_9bit_word d curr pastPhi0 phiImp)
+  intro _
+  dsimp [polarStepCell, coherentPastCell, nRing, modBits, nTriangles]
+  refine ⟨Int.mul_comm _ _, ?_⟩
+  omega
+
 /-- **Theorem (Derivation of A3 and A4 from the Single Catalan Word Action `Φ ∈ ℤ_{N_ring(d)}` via `CatalanLaw`)**:
 For any `d : Nat`, acting on any cell `curr : PolarCell` and phase-coherent past state `coherentPastCell curr pastPhi0`
 by a single ring rotation `phiImp` unconditionally satisfies A3 and A4! -/
@@ -216,12 +246,10 @@ theorem a3_a4_from_single_9bit_catalan_word_action
       (((polarStepCell d curr (coherentPastCell curr pastPhi0) phiImp).1.phi1 -
         (polarStepCell d curr (coherentPastCell curr pastPhi0) phiImp).1.phi0) % (nRing d : Int) =
        (curr.phi1 - curr.phi0) % (nRing d : Int))) d := by
-  have _hPrev := a13_verlet_from_clock_shift_and_unit_symplectic_det 2 (-1) 0 0 0
-  apply catalan_chain d (a5_vacuum_floor_from_ring_visibility_and_iv263 d 1 0)
-  intro _
-  dsimp [polarStepCell, coherentPastCell, nRing, modBits, nTriangles]
-  refine ⟨rfl, Int.mul_comm _ _, ?_⟩
-  omega
+  exact catalan_chain d (a4_spinor_coherence_from_single_9bit_word d curr pastPhi0 phiImp) (fun _ => by
+    dsimp [polarStepCell, coherentPastCell, nRing, modBits, nTriangles]
+    refine ⟨rfl, Int.mul_comm _ _, ?_⟩
+    omega)
 
 /-- Exact literal reversibility:
 For any `d : Nat`, `polarReverseCell d` after `polarStepCell d` is the exact identity operator on normalized state pairs! -/

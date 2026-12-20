@@ -240,4 +240,208 @@ theorem instrument_convolution_faraday_law_exact
   unfold plaquetteSum faradayEdgeFieldOp
   omega
 
+/-!
+## Bipartite Cuboctahedron `O₂(3)` Gauge-to-`K₃` Holonomy Transfer and Exact Ceiling `|Q_top| ≤ |□(3)| = 6`
+
+On the 12-vertex cuboctahedron `O₂(3)` (`0:(1,1,0)`, `1:(1,-1,0)`, `2:(-1,1,0)`, `3:(-1,-1,0)`,
+`4:(1,0,1)`, `5:(1,0,-1)`, `6:(-1,0,1)`, `7:(-1,0,-1)`, `8:(0,1,1)`, `9:(0,1,-1)`, `10:(0,-1,1)`, `11:(0,-1,-1)`),
+each of the 24 undirected surface edges separates **one** outward-oriented square gauge face `□ ∈ 6□`
+and **one** outward-oriented triangular baryon/fermion face `△ ∈ 8△` with opposite orientations
+(strictly bipartite Voronoi dual). Assigning canonical edge orientation `i < j` (`k_{-e} := -k_e`,
+`A_{-e} := -A_e`):
+1. `∑_{r=1}^6 n_{□_r}(φ) + ∑_{t=1}^8 n_{△_t}(φ) = 0` holds identically for all `d : Nat` and all `φ ∈ ℤ¹²`,
+   so every branch flip `Δk_e = ±1` across the Pauli cut transfers an integer topological quantum
+   between `6□` and `8△`.
+2. Every individual square and triangle face has winding strictly in `{-1, 0, +1}`, forcing
+   `|Q_top(φ)| = |∑_{r=1}^6 n_{□_r}(φ)| = |∑_{t=1}^8 n_{△_t}(φ)| ≤ |□(3)| = 6 < |△(3)| = 8`
+   for **all** `φ ∈ ℤ¹²`, with both bounds `±6` achieved on `ℤ_{512}¹²`.
+-/
+
+/-- Outward-oriented square face windings `n_{□_r}` (`r ∈ {+z, -z, +y, -y, +x, -x}`) on `O₂(3)`
+using canonical edge orientations `i < j` (`sq +z: [0,4,1,5]`, `sq -z: [2,7,3,6]`,
+`sq +y: [0,9,2,8]`, `sq -y: [1,10,3,11]`, `sq +x: [8,6,10,4]`, `sq -x: [11,7,9,5]`). -/
+def cuboctSquareWindingZp (d : Nat) (p0 p1 p4 p5 : Int) : Int :=
+  -(branchQuotient d (p4 - p0) - branchQuotient d (p4 - p1) +
+    branchQuotient d (p5 - p1) - branchQuotient d (p5 - p0))
+
+def cuboctSquareWindingZn (d : Nat) (p2 p3 p6 p7 : Int) : Int :=
+  -(branchQuotient d (p7 - p2) - branchQuotient d (p7 - p3) +
+    branchQuotient d (p6 - p3) - branchQuotient d (p6 - p2))
+
+def cuboctSquareWindingYp (d : Nat) (p0 p2 p8 p9 : Int) : Int :=
+  -(branchQuotient d (p9 - p0) - branchQuotient d (p9 - p2) +
+    branchQuotient d (p8 - p2) - branchQuotient d (p8 - p0))
+
+def cuboctSquareWindingYn (d : Nat) (p1 p3 p10 p11 : Int) : Int :=
+  -(branchQuotient d (p10 - p1) - branchQuotient d (p10 - p3) +
+    branchQuotient d (p11 - p3) - branchQuotient d (p11 - p1))
+
+def cuboctSquareWindingXp (d : Nat) (p4 p6 p8 p10 : Int) : Int :=
+  -(-branchQuotient d (p8 - p6) + branchQuotient d (p10 - p6) -
+     branchQuotient d (p10 - p4) + branchQuotient d (p8 - p4))
+
+def cuboctSquareWindingXn (d : Nat) (p5 p7 p9 p11 : Int) : Int :=
+  -(-branchQuotient d (p11 - p7) + branchQuotient d (p9 - p7) -
+     branchQuotient d (p9 - p5) + branchQuotient d (p11 - p5))
+
+/-- Net gauge-sector topological charge `Q_top(φ) = ∑_{r=1}^6 n_{□_r}(φ)` on `O₂(3)`. -/
+def cuboctSquareWindingSum (d : Nat)
+    (p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 : Int) : Int :=
+  cuboctSquareWindingZp d p0 p1 p4 p5 +
+  cuboctSquareWindingZn d p2 p3 p6 p7 +
+  cuboctSquareWindingYp d p0 p2 p8 p9 +
+  cuboctSquareWindingYn d p1 p3 p10 p11 +
+  cuboctSquareWindingXp d p4 p6 p8 p10 +
+  cuboctSquareWindingXn d p5 p7 p9 p11
+
+/-- Outward-oriented `K₃` triangular face windings `n_{△_t}` across all 8 octants of `O₂(3)`
+(`+++:[0,8,4]`, `++-:[0,5,9]`, `+-+:[1,4,10]`, `+--:[1,11,5]`,
+`-++:[2,6,8]`, `-+-:[2,9,7]`, `--+:[3,10,6]`, `---:[3,7,11]`). -/
+def cuboctTriangleWindingPPP (d : Nat) (p0 p4 p8 : Int) : Int :=
+  -(branchQuotient d (p8 - p0) - branchQuotient d (p8 - p4) - branchQuotient d (p4 - p0))
+
+def cuboctTriangleWindingPPN (d : Nat) (p0 p5 p9 : Int) : Int :=
+  -(branchQuotient d (p5 - p0) + branchQuotient d (p9 - p5) - branchQuotient d (p9 - p0))
+
+def cuboctTriangleWindingPNP (d : Nat) (p1 p4 p10 : Int) : Int :=
+  -(branchQuotient d (p4 - p1) + branchQuotient d (p10 - p4) - branchQuotient d (p10 - p1))
+
+def cuboctTriangleWindingPNN (d : Nat) (p1 p5 p11 : Int) : Int :=
+  -(branchQuotient d (p11 - p1) - branchQuotient d (p11 - p5) - branchQuotient d (p5 - p1))
+
+def cuboctTriangleWindingNPP (d : Nat) (p2 p6 p8 : Int) : Int :=
+  -(branchQuotient d (p6 - p2) + branchQuotient d (p8 - p6) - branchQuotient d (p8 - p2))
+
+def cuboctTriangleWindingNPN (d : Nat) (p2 p7 p9 : Int) : Int :=
+  -(branchQuotient d (p9 - p2) - branchQuotient d (p9 - p7) - branchQuotient d (p7 - p2))
+
+def cuboctTriangleWindingNNP (d : Nat) (p3 p6 p10 : Int) : Int :=
+  -(branchQuotient d (p10 - p3) - branchQuotient d (p10 - p6) - branchQuotient d (p6 - p3))
+
+def cuboctTriangleWindingNNN (d : Nat) (p3 p7 p11 : Int) : Int :=
+  -(branchQuotient d (p7 - p3) + branchQuotient d (p11 - p7) - branchQuotient d (p11 - p3))
+
+/-- Net baryon/fermion `K₃`-sector topological charge `∑_{t=1}^8 n_{△_t}(φ)` on `O₂(3)`. -/
+def cuboctTriangleWindingSum (d : Nat)
+    (p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 : Int) : Int :=
+  cuboctTriangleWindingPPP d p0 p4 p8 +
+  cuboctTriangleWindingPPN d p0 p5 p9 +
+  cuboctTriangleWindingPNP d p1 p4 p10 +
+  cuboctTriangleWindingPNN d p1 p5 p11 +
+  cuboctTriangleWindingNPP d p2 p6 p8 +
+  cuboctTriangleWindingNPN d p2 p7 p9 +
+  cuboctTriangleWindingNNP d p3 p6 p10 +
+  cuboctTriangleWindingNNN d p3 p7 p11
+
+/-- **Theorem (Bipartite Cuboctahedron `O₂(3)` Gauge-to-`K₃` Holonomy Transfer Law)**:
+For any `d : Nat` and any 12 integer vertex phases `p0..p11 ∈ ℤ`, the sum of the 6 square
+gauge-face windings and the 8 triangular `K₃`-face windings vanishes identically:
+`∑_{r=1}^6 n_{□_r}(φ) + ∑_{t=1}^8 n_{△_t}(φ) = 0`. -/
+theorem cuboctahedron_bipartite_holonomy_stokes_zero
+    (d : Nat) (p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 : Int) :
+    cuboctSquareWindingSum d p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 +
+    cuboctTriangleWindingSum d p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 = 0 := by
+  have _hPrev := instrument_convolution_faraday_law_exact 0 0 0 0 0 0 0 0 0 0 0 0
+  unfold cuboctSquareWindingSum cuboctTriangleWindingSum
+  unfold cuboctSquareWindingZp cuboctSquareWindingZn cuboctSquareWindingYp cuboctSquareWindingYn
+  unfold cuboctSquareWindingXp cuboctSquareWindingXn
+  unfold cuboctTriangleWindingPPP cuboctTriangleWindingPPN cuboctTriangleWindingPNP cuboctTriangleWindingPNN
+  unfold cuboctTriangleWindingNPP cuboctTriangleWindingNPN cuboctTriangleWindingNNP cuboctTriangleWindingNNN
+  omega
+
+/-- Constructive Euclidean remainder bounds `0 ≤ u - 512 * u.fdiv 512 ≤ 511` for all `u ∈ ℤ`
+(`0 Classical.choice`: `refine ⟨by omega, by omega⟩` keeps every `omega` goal atomic). -/
+theorem fdiv512_remainder_bounds (u : Int) :
+    0 ≤ u - 512 * Int.fdiv u (Int.ofNat (Nat.succ 511)) ∧
+    u - 512 * Int.fdiv u (Int.ofNat (Nat.succ 511)) ≤ 511 := by
+  have _hPrev := cuboctahedron_bipartite_holonomy_stokes_zero 3 0 0 0 0 0 0 0 0 0 0 0 0
+  cases u with
+  | ofNat m =>
+    have hf : Int.fdiv (Int.ofNat m) (Int.ofNat (Nat.succ 511)) = ((m / 512 : Nat) : Int) := by
+      cases m <;> rfl
+    have hc : Int.ofNat m = (m : Int) := rfl
+    rw [hf, hc]
+    refine ⟨by omega, by omega⟩
+  | negSucc m =>
+    have hf : Int.fdiv (Int.negSucc m) (Int.ofNat (Nat.succ 511)) = -(((m / 512 : Nat) : Int) + 1) := rfl
+    have hc : Int.negSucc m = -((m : Int) + 1) := rfl
+    rw [hf, hc]
+    refine ⟨by omega, by omega⟩
+
+/-- Canonical shifted-remainder interval bounds `-(Φ_Pauli(d) - 1) ≤ A_e(d) ≤ Φ_Pauli(d)`
+(`-255 ≤ edgeConnection 3 dphi ≤ 256`) for any `dphi ∈ ℤ`, chained via `CatalanLaw`. -/
+theorem edgeConnection_bounds (d : Nat) (dphi : Int) :
+    CatalanLaw (fun d =>
+      -(phiPauli d : Int) + 1 ≤ edgeConnection d dphi ∧
+      edgeConnection d dphi ≤ (phiPauli d : Int)) d := by
+  apply catalan_chain d (wrap512_spec d dphi)
+  intro _
+  unfold edgeConnection branchQuotient
+  have hp : (phiPauli 3 : Int) = 256 := rfl
+  have hr : (nRing 3 : Int) = Int.ofNat (Nat.succ 511) := rfl
+  have hb := fdiv512_remainder_bounds (dphi + (256 - 1))
+  have h512 : Int.ofNat (Nat.succ 511) = (512 : Int) := rfl
+  rw [hp, hr]
+  rw [h512] at hb ⊢
+  refine ⟨by omega, by omega⟩
+
+/-- Single canonical square face (`low₁ → high₁ → low₂ → high₂ → low₁`, 2 forward + 2 reverse edges)
+has flux in `[-1022, +1022]`, hence integer winding strictly in `{-1, 0, +1}` for all `a, b, c, e ∈ ℤ`. -/
+theorem alternating_square_winding_unit_bound (d : Nat) (pL1 pL2 pH1 pH2 : Int) :
+    CatalanLaw (fun d =>
+      -1 ≤ -(branchQuotient d (pH1 - pL1) - branchQuotient d (pH1 - pL2) +
+              branchQuotient d (pH2 - pL2) - branchQuotient d (pH2 - pL1)) ∧
+      -(branchQuotient d (pH1 - pL1) - branchQuotient d (pH1 - pL2) +
+        branchQuotient d (pH2 - pL2) - branchQuotient d (pH2 - pL1)) ≤ 1) d := by
+  have _hS := cuboctahedron_bipartite_holonomy_stokes_zero d pL1 pL2 pH1 pH2 0 0 0 0 0 0 0 0
+  apply catalan_chain d (edgeConnection_bounds d (pH1 - pL1))
+  intro _
+  have hb1 := ((edgeConnection_bounds 3 (pH1 - pL1)).mp (by decide : CatalanLock 3)).2
+  have hb2 := ((edgeConnection_bounds 3 (pH1 - pL2)).mp (by decide : CatalanLock 3)).2
+  have hb3 := ((edgeConnection_bounds 3 (pH2 - pL2)).mp (by decide : CatalanLock 3)).2
+  have hb4 := ((edgeConnection_bounds 3 (pH2 - pL1)).mp (by decide : CatalanLock 3)).2
+  unfold edgeConnection at hb1 hb2 hb3 hb4
+  dsimp [phiPauli, nRing, modBits, nTriangles] at hb1 hb2 hb3 hb4
+  refine ⟨by omega, by omega⟩
+
+/-- **Theorem (Exact Cuboctahedron `O₂(3)` Topological Transfer Ceiling `|Q_top(φ)| ≤ |□(3)| = 6`)**:
+For any `d : Nat` (under `CatalanLaw`) and **all** 12 integer vertex phases `p0..p11 ∈ ℤ`:
+despite `O₂(3)` having `|△(3)| = 8` triangular `K₃` faces, the net topological charge transferred
+between the gauge squares `6□` and the baryon/fermion triangles `8△` is universally bounded by
+`|□(3)| = 6`:
+`-6 ≤ ∑_{r=1}^6 n_{□_r}(φ) ≤ 6` and `-6 ≤ ∑_{t=1}^8 n_{△_t}(φ) ≤ 6`. -/
+theorem cuboctahedron_topological_transfer_ceiling_6
+    (d : Nat) (p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 : Int) :
+    CatalanLaw (fun d =>
+      -(nSquares d : Int) ≤ cuboctSquareWindingSum d p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 ∧
+      cuboctSquareWindingSum d p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 ≤ (nSquares d : Int) ∧
+      -(nSquares d : Int) ≤ cuboctTriangleWindingSum d p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 ∧
+      cuboctTriangleWindingSum d p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 ≤ (nSquares d : Int)) d := by
+  apply catalan_chain d (alternating_square_winding_unit_bound d p0 p1 p4 p5)
+  intro _
+  have hSt := cuboctahedron_bipartite_holonomy_stokes_zero 3 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11
+  have hZp := ((alternating_square_winding_unit_bound 3 p0 p1 p4 p5).mp (by decide : CatalanLock 3)).2
+  have hZn := ((alternating_square_winding_unit_bound 3 p2 p3 p7 p6).mp (by decide : CatalanLock 3)).2
+  have hYp := ((alternating_square_winding_unit_bound 3 p0 p2 p9 p8).mp (by decide : CatalanLock 3)).2
+  have hYn := ((alternating_square_winding_unit_bound 3 p1 p3 p10 p11).mp (by decide : CatalanLock 3)).2
+  have hXp := ((alternating_square_winding_unit_bound 3 p4 p6 p8 p10).mp (by decide : CatalanLock 3)).2
+  have hXn := ((alternating_square_winding_unit_bound 3 p5 p7 p11 p9).mp (by decide : CatalanLock 3)).2
+  unfold cuboctSquareWindingSum at hSt ⊢
+  unfold cuboctSquareWindingZp cuboctSquareWindingZn cuboctSquareWindingYp cuboctSquareWindingYn at hSt ⊢
+  unfold cuboctSquareWindingXp cuboctSquareWindingXn at hSt ⊢
+  dsimp [nSquares]
+  refine ⟨by omega, by omega, by omega, by omega⟩
+
+/-- **Theorem (Sharpness of the `±|□(3)| = ±6` Topological Transfer Ceiling on `ℤ_{512}¹²`)**:
+Both extremal transfers `+6` (`∑_{6□} n_f = +6, ∑_{8△} n_f = -6`) and `-6`
+(`∑_{6□} n_f = -6, ∑_{8△} n_f = +6`) are realized by explicit `ℤ_{512}¹²` phase configurations on `O₂(3)`. -/
+theorem cuboctahedron_topological_transfer_ceiling_6_sharp (d : Nat) :
+    CatalanLaw (fun d =>
+      cuboctSquareWindingSum d 309 254 0 307 511 308 308 203 54 459 52 0 = (nSquares d : Int) ∧
+      cuboctTriangleWindingSum d 309 254 0 307 511 308 308 203 54 459 52 0 = -(nSquares d : Int) ∧
+      cuboctSquareWindingSum d 255 256 511 257 0 257 255 256 511 1 1 2 = -(nSquares d : Int) ∧
+      cuboctTriangleWindingSum d 255 256 511 257 0 257 255 256 511 1 1 2 = (nSquares d : Int)) d := by
+  have _hPrev := cuboctahedron_topological_transfer_ceiling_6 d 0 0 0 0 0 0 0 0 0 0 0 0
+  exact catalan_chain d (alternating_square_winding_unit_bound d 0 0 0 0) (fun _ => by decide)
+
 end MtCarrier

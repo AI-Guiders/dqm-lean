@@ -23,6 +23,14 @@ at compile time with zero manual `#print axioms` or `#assert` lines required, an
    premises in the header.
 -/
 
+/-- Master switch for the compile-time constructive kernel linter (default `true`).
+Contour 1 leaves it on; the classical `mathlib4` contour (`MathlibBridge/`) sets
+`set_option AxiomGuard.enforce false` at the top of its modules. -/
+register_option AxiomGuard.enforce : Bool := {
+  defValue := true
+  descr := "Enforce the constructive kernel linter (0 sorryAx, 0 Classical.choice, 0 smuggled Prop premises); set false in the classical mathlib4 contour."
+}
+
 namespace AxiomGuard
 
 open Lean Meta Elab Command
@@ -92,6 +100,8 @@ initialize addLinter {
   name := `AxiomGuard.constructiveKernelLinter
   run := fun stx => do
     if stx.getKind != ``Lean.Parser.Command.declaration then
+      return
+    unless ← getBoolOption `AxiomGuard.enforce true do
       return
     let env ← getEnv
     let audited ← auditedDeclsRef.get

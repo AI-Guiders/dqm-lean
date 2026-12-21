@@ -1,1 +1,3 @@
 import MathlibBridge.RiemannCounterwaveBridge
+import MathlibBridge.RotatorIntegerBridge
+import MathlibBridge.CatalanBridge

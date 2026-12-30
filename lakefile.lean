@@ -22,6 +22,7 @@ lean_lib «RotatorCalculusPaper» where
     `RiemannHolonomy,
     `MinkowskiCounterwaveCascade,
     `StokesJordanLebesgueMeasure,
+    `ProjectiveMeasurementInverse,
     `RotatorCalculusPaper
   ]
 

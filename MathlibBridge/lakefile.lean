@@ -22,7 +22,8 @@ lean_lib «ConstructiveCore» where
     `CollatzPlanetarySplice,
     `CollatzGearMonoid,
     `RiemannHolonomy,
-    `MinkowskiCounterwaveCascade
+    `MinkowskiCounterwaveCascade,
+    `StokesJordanLebesgueMeasure
   ]
 
 /-- Contour 1B (imported locally): `MtCarrier.Spec` for the Catalan lock bridge. -/

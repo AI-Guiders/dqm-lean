@@ -21,6 +21,7 @@ lean_lib «RotatorCalculusPaper» where
     `CollatzGearMonoid,
     `RiemannHolonomy,
     `MinkowskiCounterwaveCascade,
+    `StokesJordanLebesgueMeasure,
     `RotatorCalculusPaper
   ]
 

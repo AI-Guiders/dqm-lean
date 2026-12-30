@@ -32,6 +32,7 @@ lean_lib «RotatorCalculusPaper» where
     `Channel2CarryDegree,
     `BooleanWorldline,
     `DiscreteMorphismsCategory,
+    `ZhegalkinWorldline,
     `RotatorCalculusPaper
   ]
 

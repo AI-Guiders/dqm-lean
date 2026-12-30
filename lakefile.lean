@@ -30,6 +30,7 @@ lean_lib «RotatorCalculusPaper» where
     `HodgePluckerND,
     `AdiabatIsoProcess,
     `Channel2CarryDegree,
+    `BooleanWorldline,
     `RotatorCalculusPaper
   ]
 

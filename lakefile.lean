@@ -31,6 +31,7 @@ lean_lib «RotatorCalculusPaper» where
     `AdiabatIsoProcess,
     `Channel2CarryDegree,
     `BooleanWorldline,
+    `DiscreteMorphismsCategory,
     `RotatorCalculusPaper
   ]
 

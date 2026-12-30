@@ -24,6 +24,7 @@ lean_lib «RotatorCalculusPaper» where
     `StokesJordanLebesgueMeasure,
     `ProjectiveMeasurementInverse,
     `FiniteErgodicCesaro,
+    `DiscreteHodge,
     `RotatorCalculusPaper
   ]
 

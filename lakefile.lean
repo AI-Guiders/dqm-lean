@@ -25,6 +25,7 @@ lean_lib «RotatorCalculusPaper» where
     `ProjectiveMeasurementInverse,
     `FiniteErgodicCesaro,
     `DiscreteHodge,
+    `HodgeTorsionObstruction,
     `RotatorCalculusPaper
   ]
 

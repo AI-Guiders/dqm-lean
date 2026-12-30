@@ -27,6 +27,7 @@ lean_lib «RotatorCalculusPaper» where
     `DiscreteHodge,
     `HodgeTorsionObstruction,
     `HodgePlaquette4D,
+    `HodgePluckerND,
     `RotatorCalculusPaper
   ]
 

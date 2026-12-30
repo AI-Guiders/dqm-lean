@@ -226,10 +226,107 @@ theorem unsat_k3_linear_constant_vs_defect_one (x0 x1 x2 : Bool) :
     defectSum = 1 ∧ linearSum = 1024 := by
   cases x0 <;> cases x1 <;> cases x2 <;> decide
 
+/-- **Generalized `k`-dimensional hypercube alternating sum** (finite difference `Δ₁⋯Δₖ f` over `{0, 1}^k`). -/
+def altSumK : Nat → (List Bool → Int) → Int
+  | 0, f => f []
+  | k + 1, f => altSumK k (fun xs => f (false :: xs)) - altSumK k (fun xs => f (true :: xs))
+
+theorem altSumK_add (k : Nat) (f g : List Bool → Int) :
+    altSumK k (fun xs => f xs + g xs) = altSumK k f + altSumK k g := by
+  induction k generalizing f g with
+  | zero => rfl
+  | succ n ih =>
+    dsimp [altSumK]
+    rw [ih, ih]
+    omega
+
+theorem altSumK_zero (k : Nat) :
+    altSumK k (fun _ => 0) = 0 := by
+  induction k with
+  | zero => rfl
+  | succ n ih =>
+    dsimp [altSumK]
+    rw [ih]
+    omega
+
+/-- **Theorem C2-6 (`altSumK` of `carryInd` Equals `(-1)^k` for ALL `k : Nat`)**. -/
+theorem altSumK_carryInd (k : Nat) :
+    altSumK k carryInd = (-1 : Int) ^ k := by
+  induction k with
+  | zero => rfl
+  | succ n ih =>
+    dsimp [altSumK]
+    have h0 : altSumK n (fun xs => carryInd (false :: xs)) = 0 := by
+      dsimp [carryInd]
+      exact altSumK_zero n
+    have h1 : altSumK n (fun xs => carryInd (true :: xs)) = altSumK n carryInd := by
+      rfl
+    rw [h0, h1, ih, Int.pow_succ]
+    omega
+
+/-- Helper: `(-1)^k ≠ 0` for all `k : Nat`. -/
+theorem neg_one_pow_ne_zero (k : Nat) : (-1 : Int) ^ k ≠ 0 := by
+  induction k with
+  | zero => decide
+  | succ n ih =>
+    rw [Int.pow_succ]
+    intro h
+    rcases Int.mul_eq_zero.mp h with h1 | h2
+    · exact ih h1
+    · omega
+
+/-- **Theorem C2-7 (Exact Vanishing on Any Function Independent of Coordinate `i < k`)**:
+Every monomial of degree `< k` omits at least one variable `x_i`, so its `k`-dimensional
+alternating sum vanishes identically. -/
+theorem altSumK_zero_of_indep_head (k : Nat) (f : List Bool → Int) :
+    (∀ xs, f (false :: xs) = f (true :: xs)) →
+    altSumK (k + 1) f = 0 := by
+  intro hind
+  dsimp [altSumK]
+  have heq : (fun xs => f (false :: xs)) = (fun xs => f (true :: xs)) := funext hind
+  rw [heq]
+  omega
+
+theorem altSumK_zero_of_indep_at (k i : Nat) (f : List Bool → Int) :
+    i < k →
+    (∀ pre suf, pre.length = i → f (pre ++ false :: suf) = f (pre ++ true :: suf)) →
+    altSumK k f = 0 := by
+  induction k generalizing i f with
+  | zero => intro hi; exact absurd hi (Nat.not_lt_zero i)
+  | succ n ih =>
+    intro hi hind
+    cases i with
+    | zero =>
+      exact altSumK_zero_of_indep_head n f (fun xs => hind [] xs rfl)
+    | succ j =>
+      have hj : j < n := Nat.lt_of_succ_lt_succ hi
+      have h0 : altSumK n (fun xs => f (false :: xs)) = 0 :=
+        ih j (fun xs => f (false :: xs)) hj (fun pre suf hp =>
+          hind (false :: pre) suf (by dsimp [List.length]; omega))
+      have h1 : altSumK n (fun xs => f (true :: xs)) = 0 :=
+        ih j (fun xs => f (true :: xs)) hj (fun pre suf hp =>
+          hind (true :: pre) suf (by dsimp [List.length]; omega))
+      dsimp [altSumK]
+      rw [h0, h1]
+      omega
+
+/-- **Theorem C2-8 (All-`k` Degree Lower Bound: `deg < k` Cannot Represent Channel-2 Carry)**:
+For EVERY width `k : Nat`, ANY function `p : List Bool → Int` with `altSumK k p = 0`
+(in particular, ANY finite sum of monomials each missing at least one coordinate `i < k`)
+MUST disagree with `carryInd` on `{0, 1}^k`. -/
+theorem no_deg_lt_k_general (k : Nat) (p : List Bool → Int) :
+    altSumK k p = 0 → p ≠ carryInd := by
+  intro hp heq
+  apply neg_one_pow_ne_zero k
+  rw [← altSumK_carryInd k, ← heq, hp]
+
 #print axioms carryInd_eq_prod
 #print axioms carry_preimages_count
 #print axioms no_deg_lt_2_for_k2
 #print axioms no_deg_lt_3_for_k3
 #print axioms unsat_k3_linear_constant_vs_defect_one
+#print axioms altSumK_carryInd
+#print axioms altSumK_zero_of_indep_at
+#print axioms no_deg_lt_k_general
 
 end RotatorCalculusPaper.Channel2CarryDegree

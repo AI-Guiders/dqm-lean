@@ -33,6 +33,7 @@ lean_lib «RotatorCalculusPaper» where
     `BooleanWorldline,
     `DiscreteMorphismsCategory,
     `ZhegalkinWorldline,
+    `WorldlineRankBound,
     `RotatorCalculusPaper
   ]
 

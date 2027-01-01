@@ -89,8 +89,52 @@ theorem zhegalkinTop_zero_of_alt_zero (k : Nat) (p : List Bool → Int) :
   rw [hz, zhegalkinTop_carryInd]
   decide
 
+/-- **Theorem Z4 (Odd `#SAT` / Unique-SAT Implies Full Degree `k` Over `𝔽₂`)**:
+For ANY `k : Nat` and ANY Boolean formula `f : List Bool → Int`, if the raw count
+along the `2^k`-tick world line is odd (`worldlineSum k f % 2 = 1`), then:
+  1. `zhegalkinTop k f = 1`;
+  2. `altSumK k f ≠ 0` (so `f` cannot be a polynomial of degree `< k`);
+  3. for every `p` with `altSumK k p = 0`, `zhegalkinTop k f ≠ zhegalkinTop k p`
+     (they cannot even agree modulo `2` along the world line). -/
+theorem zhegalkinTop_eq_one_of_odd_count (k : Nat) (f : List Bool → Int) :
+    worldlineSum k f % 2 = 1 →
+    zhegalkinTop k f = 1 ∧
+    altSumK k f ≠ 0 ∧
+    (∀ p : List Bool → Int, altSumK k p = 0 → zhegalkinTop k f ≠ zhegalkinTop k p) := by
+  intro hodd
+  have ht : zhegalkinTop k f = 1 := hodd
+  have hne : altSumK k f ≠ 0 := by
+    intro h0
+    have hz : zhegalkinTop k f = 0 := by
+      rw [← altSum_mod2_eq_zhegalkinTop, ← altSumK_eq_worldlineAltSum, h0]
+      decide
+    rw [ht] at hz
+    omega
+  refine ⟨ht, hne, ?_⟩
+  intro p hp
+  have hz : zhegalkinTop k p = 0 := (zhegalkinTop_zero_of_alt_zero k p hp).1
+  rw [ht, hz]
+  decide
+
+/-- **Corollary Z5 (Unique-SAT Corollary: `#SAT = 1 ⇒ Full Degree `k` Over `𝔽₂`)**. -/
+theorem unique_sat_implies_full_degree (k : Nat) (f : List Bool → Int) :
+    worldlineSum k f = 1 →
+    zhegalkinTop k f = 1 ∧
+    altSumK k f ≠ 0 ∧
+    (∀ p : List Bool → Int, altSumK k p = 0 → zhegalkinTop k f ≠ zhegalkinTop k p) :=
+  fun huniq => zhegalkinTop_eq_one_of_odd_count k f (by rw [huniq]; decide)
+
+/-- **Corollary Z6 (Parity Annihilation for Degree `< k`)**:
+Every function with `altSumK k p = 0` has an even world-line sum (`worldlineSum k p % 2 = 0`). -/
+theorem worldlineSum_even_of_alt_zero (k : Nat) (p : List Bool → Int) :
+    altSumK k p = 0 → worldlineSum k p % 2 = 0 :=
+  fun hp => (zhegalkinTop_zero_of_alt_zero k p hp).1
+
 #print axioms altSum_mod2_eq_zhegalkinTop
 #print axioms zhegalkinTop_carryInd
 #print axioms zhegalkinTop_zero_of_alt_zero
+#print axioms zhegalkinTop_eq_one_of_odd_count
+#print axioms unique_sat_implies_full_degree
+#print axioms worldlineSum_even_of_alt_zero
 
 end RotatorCalculusPaper.ZhegalkinWorldline

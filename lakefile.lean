@@ -34,6 +34,7 @@ lean_lib «RotatorCalculusPaper» where
     `DiscreteMorphismsCategory,
     `ZhegalkinWorldline,
     `WorldlineRankBound,
+    `Parity2SatReduction,
     `RotatorCalculusPaper
   ]
 

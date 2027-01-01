@@ -36,6 +36,7 @@ lean_lib «RotatorCalculusPaper» where
     `WorldlineRankBound,
     `Parity2SatReduction,
     `DiscreteKleinGordon,
+    `PauliTransport,
     `RotatorCalculusPaper
   ]
 
